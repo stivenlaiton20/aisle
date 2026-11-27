@@ -1,0 +1,28 @@
+# One public host. The www spelling redirects to it, for the same reason the
+# proxy redirects every spelling of a filter to one URL: links and ranking
+# consolidate on a single address. It must match the AISLE_SITE_URL the
+# image was built with.
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: aisle
+  annotations:
+    cert-manager.io/cluster-issuer: letsencrypt
+    nginx.ingress.kubernetes.io/from-to-www-redirect: "true"
+    nginx.ingress.kubernetes.io/limit-rps: "30"
+    nginx.ingress.kubernetes.io/proxy-body-size: 64k
+spec:
+  ingressClassName: nginx
+  tls:
+    - hosts: [aisle.example.com, www.aisle.example.com]
+      secretName: aisle-tls
+  rules:
+    - host: aisle.example.com
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: aisle
+                port: { name: http }

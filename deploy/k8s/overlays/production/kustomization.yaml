@@ -1,0 +1,28 @@
+# Production. No credentials live in this repository. The overlay expects a
+# Secret named aisle-secrets in the namespace, created by whatever manages
+# secrets for the cluster, with one key:
+#
+#   cart-secret  signs the cart cookie; 32 random bytes or more
+#                (openssl rand -base64 32)
+#
+# Rotating it empties every open cart, so rotate on a schedule rather than
+# on every deploy.
+#
+# The image is built for this origin (see the Dockerfile). CI pins the tag
+# to the commit it built:
+#
+#   kustomize edit set image aisle=ghcr.io/stivenlaiton20/aisle:<sha>
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+namespace: aisle
+
+resources:
+  - namespace.yaml
+  - ingress.yaml
+  - ../../base
+
+images:
+  - name: aisle
+    newName: ghcr.io/stivenlaiton20/aisle
+    newTag: latest

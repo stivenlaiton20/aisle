@@ -1,0 +1,23 @@
+# The store calls nothing: the catalog and the promotions are in the image,
+# and the cart is in the shopper's cookie. So it gets no egress at all, not
+# even DNS. If the process is ever made to fetch an address it was handed,
+# there is nowhere for the request to go.
+#
+# Ingress is open only to the ingress controller.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: aisle
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: aisle
+  policyTypes: [Ingress, Egress]
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: ingress-nginx
+      ports:
+        - { protocol: TCP, port: 3000 }
+  egress: []

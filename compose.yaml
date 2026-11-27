@@ -1,0 +1,20 @@
+# The container image on one machine, read-only as it runs in the cluster.
+#
+#   docker compose up --build
+#
+# Then open http://localhost:3100. The secret below protects nothing and is
+# for local use only.
+
+services:
+  aisle:
+    build:
+      context: .
+      args:
+        AISLE_SITE_URL: http://localhost:3100
+    environment:
+      AISLE_CART_SECRET: local-compose-secret-not-for-production
+    ports: ["3100:3000"]
+    read_only: true
+    tmpfs:
+      - /app/.next/cache
+      - /tmp

@@ -1,0 +1,10 @@
+/**
+ * Liveness and readiness for the orchestrator. The store has no database
+ * or other service behind it, so a process that answers is a process that
+ * can serve.
+ */
+export function GET() {
+  return new Response('ok\n', {
+    headers: { 'content-type': 'text/plain; charset=utf-8', 'cache-control': 'no-store' },
+  });
+}
